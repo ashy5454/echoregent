@@ -54,7 +54,7 @@ npm install @arkadhi/echoregent-core
 
 #### 3. 1-Click Cloud & Container Try-Out (Zero Local Setup)
 Try EchoRegent in isolated cloud environments without installing Node.js locally:
-- [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ashy5454/echoregent) **1-Click GitHub Codespaces:** Launches a preconfigured Node 22 environment ready to run.
+- [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Arkadhi/echoregent) **1-Click GitHub Codespaces:** Launches a preconfigured Node 22 environment ready to run.
 - **Docker Compose:** Spin up a local proxy container with persistent `.echoregent/memory`:
   ```bash
   docker compose up -d
@@ -435,7 +435,7 @@ claude
 #### Option B: Model Context Protocol (MCP) Mode
 Add EchoRegent as an MCP server with one CLI command:
 ```bash
-claude mcp add echoregent npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --project . --session claude-session
+claude mcp add --scope user echoregent -- npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --retention-days 30 --project . --session claude-session
 ```
 
 Alternatively, add EchoRegent manually in `~/.claude.json`:
@@ -444,7 +444,7 @@ Alternatively, add EchoRegent manually in `~/.claude.json`:
   "mcpServers": {
     "echoregent": {
       "command": "npx",
-      "args": ["-y", "@arkadhi/echoregent", "mcp", "--memory", "file", "--memory-dir", ".echoregent/memory", "--project", ".", "--session", "claude-session"]
+      "args": ["-y", "@arkadhi/echoregent", "mcp", "--memory", "file", "--memory-dir", ".echoregent/memory", "--retention-days", "30", "--project", ".", "--session", "claude-session"]
     }
   }
 }
@@ -462,7 +462,7 @@ Route Cursor's model requests through EchoRegent:
    ```
 3. Or add EchoRegent as an MCP server in **Settings > Features > MCP**:
    - **Type:** `command`
-   - **Command:** `npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --project . --session cursor-session`
+   - **Command:** `npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --retention-days 30 --project . --session cursor-session`
 </details>
 
 <details>
@@ -481,6 +481,7 @@ Configure Windsurf / Cascade via `~/.codeium/windsurf/mcp_config.json`:
         "mcp",
         "--memory", "file",
         "--memory-dir", ".echoregent/memory",
+        "--retention-days", "30",
         "--project", ".",
         "--session", "windsurf-session"
       ]
@@ -642,7 +643,7 @@ EchoRegent includes built-in fail-closed policy protections (`evaluatePolicy` in
 
 ### Notes on the comparison
 
-Each of these projects makes different trade-offs, and several are excellent at what they target. The table reflects our reading of each project's public documentation as of November 2026 and the analytical 50-turn model described above; it is not an independent benchmark. If anything here is wrong or out of date, please [open an issue](https://github.com/ashy5454/echoregent/issues) and we will correct it.
+Each of these projects makes different trade-offs, and several are excellent at what they target. The table reflects our reading of each project's public documentation as of November 2026 and the analytical 50-turn model described above; it is not an independent benchmark. If anything here is wrong or out of date, please [open an issue](https://github.com/Arkadhi/echoregent/issues) and we will correct it.
 
 - **RTK + ICM (`rtk-ai/rtk`):** fast Rust CLI output filtering. `rtk-engine` and `rtk-proxy` are licensed BUSL-1.1, which restricts some commercial uses; check its licence before embedding it. The companion `icm` memory daemon exposes a large MCP tool set, which adds tool-definition tokens to each turn.
 - **Headroom (`headroomlabs-ai/headroom`):** a rule-based compressor and proxy for tool and log output. Telemetry is on by default (set `HEADROOM_OFFLINE=1` to disable), and its TypeScript SDK talks to a local Python proxy. It does not keep memory between sessions.
@@ -683,7 +684,7 @@ We welcome contributions from the community!
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/ashy5454/echoregent.git
+git clone https://github.com/Arkadhi/echoregent.git
 cd echoregent
 
 # 2. Install dependencies & build workspaces

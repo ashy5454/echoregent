@@ -6,9 +6,9 @@
 [![npm core](https://img.shields.io/npm/v/@arkadhi/echoregent-core?color=cb3837&label=@arkadhi/echoregent-core)](https://www.npmjs.com/package/@arkadhi/echoregent-core)
 [![npm cli](https://img.shields.io/npm/v/@arkadhi/echoregent?color=cb3837&label=@arkadhi/echoregent)](https://www.npmjs.com/package/@arkadhi/echoregent)
 [![Node: >=22.12](https://img.shields.io/badge/Node->=22.12-brightgreen.svg)](https://nodejs.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/ashy5454/echoregent/blob/main/LICENSE)
-[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Calls-success.svg)](https://github.com/ashy5454/echoregent/blob/main/SECURITY.md)
-[![Zero Model Weights](https://img.shields.io/badge/Weights-Zero%20Bundled-blueviolet.svg)](https://github.com/ashy5454/echoregent/blob/main/MODEL_LICENSES.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Arkadhi/echoregent/blob/main/LICENSE)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Calls-success.svg)](https://github.com/Arkadhi/echoregent/blob/main/SECURITY.md)
+[![Zero Model Weights](https://img.shields.io/badge/Weights-Zero%20Bundled-blueviolet.svg)](https://github.com/Arkadhi/echoregent/blob/main/MODEL_LICENSES.md)
 
 ---
 

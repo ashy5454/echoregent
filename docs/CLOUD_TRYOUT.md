@@ -29,10 +29,10 @@ Depending on your architecture, choose between two deployment patterns:
 
 Try EchoRegent directly in your browser without installing Node.js or Docker locally.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=ashy5454/echoregent)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=Arkadhi/echoregent)
 
 ### How It Works:
-1. Click the badge above (or navigate to `https://github.com/ashy5454/echoregent` and click **Code > Codespaces > Create codespace on main**).
+1. Click the badge above (or navigate to `https://github.com/Arkadhi/echoregent` and click **Code > Codespaces > Create codespace on main**).
 2. The dev container specification in `.devcontainer/devcontainer.json` automatically:
    - Boots a Node.js 22 container.
    - Executes `npm ci && npm run build:packages && npm run verify:all` in `postCreateCommand`.
@@ -59,7 +59,7 @@ Run EchoRegent locally or on any cloud virtual machine with a single command.
 
 ### Step 1: Clone and Start
 ```bash
-git clone https://github.com/ashy5454/echoregent.git
+git clone https://github.com/Arkadhi/echoregent.git
 cd echoregent
 
 # Launch EchoRegent proxy container in the background
@@ -165,7 +165,7 @@ For dedicated VM development, keep EchoRegent isolated to `127.0.0.1` and tunnel
 #### 1. Launch VM and Start Container
 ```bash
 # On your VM:
-git clone https://github.com/ashy5454/echoregent.git
+git clone https://github.com/Arkadhi/echoregent.git
 cd echoregent
 docker compose up -d
 ```
@@ -213,7 +213,7 @@ curl -s -H "x-echoregent-local-token: <your-token>" https://echoregent-proxy.fly
 
 The repository includes a `render.yaml` Blueprint specification.
 
-1. Fork or push this repository to your GitHub account (`https://github.com/ashy5454/echoregent`).
+1. Fork or push this repository to your GitHub account (`https://github.com/Arkadhi/echoregent`).
 2. Log into the [Render Dashboard](https://dashboard.render.com).
 3. Click **New +** > **Blueprint**.
 4. Connect your `echoregent` repository.

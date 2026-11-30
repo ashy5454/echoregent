@@ -1,14 +1,14 @@
 # @arkadhi/echoregent-core
 
 > **EchoRegent — The Token Management Layer & Continual LLM-Wiki Memory Engine for AI Agents.**  
-> Delivers **deterministic payload reduction (37.7% across our 10-fixture local mixture, from 42,808 to 26,653 tokens; 48.2%–97.2% on repetitive log fixtures)** with sub-5ms lossless template factoring, 100% byte-exact inverse reconstruction (`decompressText`), turn $t+1$ regret feedback learning, and an append-only, zero-LLM-cost Markdown knowledge wiki. *(Note: In paired live Codex runs, token differences stemmed from non-deterministic agent trajectory variation rather than content compression, so no universal live agent bill-savings percentage is claimed; see [LOCAL_TOKEN_SAVINGS_REPORT.md](https://github.com/ashy5454/echoregent/blob/main/docs/evidence/LOCAL_TOKEN_SAVINGS_REPORT.md) and [LIVE_CODEX_REPORT.md](https://github.com/ashy5454/echoregent/blob/main/docs/evidence/LIVE_CODEX_REPORT.md).)*
+> Delivers **deterministic payload reduction (37.7% across our 10-fixture local mixture, from 42,808 to 26,653 tokens; 48.2%–97.2% on repetitive log fixtures)** with sub-5ms lossless template factoring, 100% byte-exact inverse reconstruction (`decompressText`), turn $t+1$ regret feedback learning, and an append-only, zero-LLM-cost Markdown knowledge wiki. *(Note: In paired live Codex runs, token differences stemmed from non-deterministic agent trajectory variation rather than content compression, so no universal live agent bill-savings percentage is claimed; see [LOCAL_TOKEN_SAVINGS_REPORT.md](https://github.com/Arkadhi/echoregent/blob/main/docs/evidence/LOCAL_TOKEN_SAVINGS_REPORT.md) and [LIVE_CODEX_REPORT.md](https://github.com/Arkadhi/echoregent/blob/main/docs/evidence/LIVE_CODEX_REPORT.md).)*
 
 [![npm version](https://img.shields.io/npm/v/@arkadhi/echoregent-core?color=cb3837)](https://www.npmjs.com/package/@arkadhi/echoregent-core)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/ashy5454/echoregent/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Arkadhi/echoregent/blob/main/LICENSE)
 [![Node: >=22.12](https://img.shields.io/badge/Node->=22.12-brightgreen.svg)](https://nodejs.org/)
 [![Pure ESM](https://img.shields.io/badge/Pure-ESM-yellow.svg)](https://nodejs.org/api/esm.html)
-[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Calls-success.svg)](https://github.com/ashy5454/echoregent/blob/main/SECURITY.md)
-[![Zero Model Weights](https://img.shields.io/badge/Weights-Zero%20Bundled-blueviolet.svg)](https://github.com/ashy5454/echoregent/blob/main/MODEL_LICENSES.md)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Calls-success.svg)](https://github.com/Arkadhi/echoregent/blob/main/SECURITY.md)
+[![Zero Model Weights](https://img.shields.io/badge/Weights-Zero%20Bundled-blueviolet.svg)](https://github.com/Arkadhi/echoregent/blob/main/MODEL_LICENSES.md)
 
 ---
 
@@ -62,7 +62,7 @@ const response = await fetch('https://api.openai.com/v1/chat/completions', {
 })
 ```
 
-`engine.process()` supports OpenAI Responses API (`'responses'`), OpenAI Chat Completions (`'chat-completions'`), and native Anthropic Messages API (`POST /v1/messages` via `'chat-completions'`). It inspects tool outputs (e.g. CI logs, tracebacks, git diffs, Anthropic `tool_result` content blocks) and compacts them into lossless numeric templates in under 5ms, achieving **37.7% payload token reduction across our 10-fixture local mixture (42,808 down to 26,653 tokens; 48.2%–97.2% on repetitive log fixtures)** with 100% byte-exact inverse reconstruction (`decompressText`) while preserving streaming events, tool call IDs, and exact line counts. *(Note: Paired live Codex sessions demonstrated agent trajectory divergence rather than content compression; see [LIVE_CODEX_REPORT.md](https://github.com/ashy5454/echoregent/blob/main/docs/evidence/LIVE_CODEX_REPORT.md).)*
+`engine.process()` supports OpenAI Responses API (`'responses'`), OpenAI Chat Completions (`'chat-completions'`), and native Anthropic Messages API (`POST /v1/messages` via `'chat-completions'`). It inspects tool outputs (e.g. CI logs, tracebacks, git diffs, Anthropic `tool_result` content blocks) and compacts them into lossless numeric templates in under 5ms, achieving **37.7% payload token reduction across our 10-fixture local mixture (42,808 down to 26,653 tokens; 48.2%–97.2% on repetitive log fixtures)** with 100% byte-exact inverse reconstruction (`decompressText`) while preserving streaming events, tool call IDs, and exact line counts. *(Note: Paired live Codex sessions demonstrated agent trajectory divergence rather than content compression; see [LIVE_CODEX_REPORT.md](https://github.com/Arkadhi/echoregent/blob/main/docs/evidence/LIVE_CODEX_REPORT.md).)*
 
 ---
 
@@ -696,11 +696,11 @@ EchoRegent is engineered for net-negative token overhead. Compaction requires **
 - **Local Filesystem Isolation**: Memory files are written with restrictive POSIX permissions (`0o700` directories, `0o600` files). Hashed scope keys prevent directory traversal attacks.
 - **Auditable Plaintext**: All memory facts are stored as transparent, version-controllable Markdown documents.
 
-See [SECURITY.md](https://github.com/ashy5454/echoregent/blob/main/SECURITY.md) for vulnerability disclosure policies.
+See [SECURITY.md](https://github.com/Arkadhi/echoregent/blob/main/SECURITY.md) for vulnerability disclosure policies.
 
 ---
 
 ## License
 
-MIT License. See [LICENSE](https://github.com/ashy5454/echoregent/blob/main/LICENSE) for details.  
-Model licensing notes: [MODEL_LICENSES.md](https://github.com/ashy5454/echoregent/blob/main/MODEL_LICENSES.md).
+MIT License. See [LICENSE](https://github.com/Arkadhi/echoregent/blob/main/LICENSE) for details.  
+Model licensing notes: [MODEL_LICENSES.md](https://github.com/Arkadhi/echoregent/blob/main/MODEL_LICENSES.md).
