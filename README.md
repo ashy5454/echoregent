@@ -435,7 +435,7 @@ claude
 #### Option B: Model Context Protocol (MCP) Mode
 Add EchoRegent as an MCP server with one CLI command:
 ```bash
-claude mcp add echoregent npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --project . --session claude-session
+claude mcp add --scope user echoregent -- npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --retention-days 30 --project . --session claude-session
 ```
 
 Alternatively, add EchoRegent manually in `~/.claude.json`:
@@ -444,7 +444,7 @@ Alternatively, add EchoRegent manually in `~/.claude.json`:
   "mcpServers": {
     "echoregent": {
       "command": "npx",
-      "args": ["-y", "@arkadhi/echoregent", "mcp", "--memory", "file", "--memory-dir", ".echoregent/memory", "--project", ".", "--session", "claude-session"]
+      "args": ["-y", "@arkadhi/echoregent", "mcp", "--memory", "file", "--memory-dir", ".echoregent/memory", "--retention-days", "30", "--project", ".", "--session", "claude-session"]
     }
   }
 }
@@ -462,7 +462,7 @@ Route Cursor's model requests through EchoRegent:
    ```
 3. Or add EchoRegent as an MCP server in **Settings > Features > MCP**:
    - **Type:** `command`
-   - **Command:** `npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --project . --session cursor-session`
+   - **Command:** `npx -y @arkadhi/echoregent mcp --memory file --memory-dir .echoregent/memory --retention-days 30 --project . --session cursor-session`
 </details>
 
 <details>
@@ -481,6 +481,7 @@ Configure Windsurf / Cascade via `~/.codeium/windsurf/mcp_config.json`:
         "mcp",
         "--memory", "file",
         "--memory-dir", ".echoregent/memory",
+        "--retention-days", "30",
         "--project", ".",
         "--session", "windsurf-session"
       ]
