@@ -21,8 +21,24 @@ echoregent/
 │   └── cli/            # @arkadhi/echoregent: Proxy daemon, agent wrap, doctor, MCP server
 ├── docs/               # Architecture specs, competitive benchmarks, evidence reports
 ├── audit/              # Comprehensive test suites and benchmark reproduction scripts
-└── scripts/            # Packaging and distribution verification scripts
+├── scripts/            # Packaging and distribution verification scripts
+├── src/                # Legacy hosted API, web UI and CTS research core (not published to npm)
+└── pipeline/           # Python training/eval pipeline for the CTS models (not published to npm)
 ```
+
+Only `packages/core` and `packages/cli` are published to npm. `src/` and `pipeline/` are kept for research and for the `audit/` tests that cover them; changes there never affect the npm packages.
+
+### npm scripts at a glance
+
+| Script | What it runs |
+|---|---|
+| `npm run build:packages` | Builds the two npm packages |
+| `npm test` | Full test suite (packages + legacy `src/` audits) |
+| `npm run test:packages` | Packs, installs and runs both packages in a clean folder |
+| `npm run verify:all` | Lossless round-trip, adaptive learning and memory checks |
+| `npm run api` | Builds the packages and starts the local proxy (`echoregent proxy`) |
+| `echoregent mcp` | MCP server for Claude Code and other agents |
+| `npm run dev` | Legacy web UI from `src/` (Vite dev server), not the proxy |
 
 ### Core Invariants (Non-Negotiable)
 
