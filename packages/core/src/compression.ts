@@ -6,8 +6,41 @@ const LOG_HEADER = '[EchoRegent lossless logs v1; JSON templates interleave lite
 const MAX_EXPANDED_CHARACTERS = 64 * 1024 * 1024
 const MAX_REPEAT_COUNT = 1_000_000
 
+/**
+ * Line shapes printed by build, test and package tools that coding agents run.
+ * A line matching one of these is eligible for lossless repeat-collapsing and
+ * numeric templating. Nothing is summarized or dropped, so a false match can
+ * only cost a few header tokens (and the caller keeps the smaller text).
+ */
+const TOOL_LINE_PATTERNS: RegExp[] = [
+  // Server-style logs: optional timestamp, then an upper-case level.
+  /^(?:(?:\[\d{4}-\d{2}-\d{2}[ T][^\]\r\n]+\]|\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\s*)?(?:\[(?:INFO|WARN|ERROR|DEBUG|TRACE)\]|PASS\b|FAIL\b|INFO\b|WARN\b|ERROR\b|DEBUG\b|TRACE\b)/,
+  // Lower/mixed-case levels as compilers print them: "error[E0308]:", "warning:", "note:".
+  /^(?:error|warning|warn|info|debug|trace|fatal|critical|note|help|hint)(?:\[[^\]\r\n]{1,40}\])?:/i,
+  // Package managers: "npm warn deprecated ...", "npm ERR! ...", "pnpm WARN ...".
+  /^(?:npm|pnpm|yarn|bun)\s+(?:err!|(?:warn|error|notice|info|verb|http|timing)\b)/i,
+  // Diagnostics with a source location: tsc "a.ts(3,7): error TS2322", gcc/clang/rustc/eslint "a.c:3:7: warning:".
+  /^.{1,400}?(?:\(\d+,\d+\)|:\d+:\d+|:\d+)\s*(?::|-)\s*(?:fatal error|error|warning|note|info)\b/i,
+  // ESLint stylish rows: "12:5  error  Unexpected any  @typescript-eslint/no-explicit-any".
+  /^\d+:\d+\s+(?:error|warning)\s/,
+  // Test runners: vitest/jest/mocha marks, TAP, go test.
+  /^(?:✓|✔|√|✗|✘|×|❯|↓|○|⊘)\s/,
+  /^(?:not ok|ok)\s+\d+\b/,
+  /^(?:---|===)\s+(?:PASS|FAIL|RUN|SKIP|PAUSE|CONT)\b/,
+  // pytest -v: "tests/test_a.py::test_x[3] PASSED   [ 12%]".
+  /^\S+::\S.*\s(?:PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)\b/,
+  // Tagged tool output: "[vite] ...", "[webpack-cli] ...", "[CTS] ...".
+  /^\[[A-Za-z][\w .:/@-]{0,40}\]\s/,
+  // Stack frames (JS/Java) and Python traceback locations.
+  /^at\s+\S.*(?:\d+\)?|\(native\)|<anonymous>\)?)$/,
+  /^File ".+", line \d+/,
+  // Docker BuildKit steps: "#7 0.512 ...", "#7 [2/5] RUN ...", "#7 DONE 1.2s".
+  /^#\d+\s+(?:\d+(?:\.\d+)?\s|\[|DONE\b|CACHED\b|ERROR\b)/,
+]
+
 export function isLogLine(text: string): boolean {
-  return /^(?:(?:\[\d{4}-\d{2}-\d{2}[ T][^\]\r\n]+\]|\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\s*)?(?:\[(?:INFO|WARN|ERROR|DEBUG|TRACE)\]|PASS\b|FAIL\b|INFO\b|WARN\b|ERROR\b|DEBUG\b|TRACE\b)/.test(text.trimStart())
+  const line = text.trimStart()
+  return TOOL_LINE_PATTERNS.some(pattern => pattern.test(line))
 }
 
 export function preserveText(text: string): boolean {
