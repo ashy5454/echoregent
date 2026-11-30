@@ -1,14 +1,14 @@
 # @arkadhi/echoregent
 
 > **EchoRegent — The Token Management Layer & Continual LLM-Wiki Memory Engine for AI Agents.**  
-> Local HTTP proxy, transparent coding-agent launcher, diagnostics suite, and Model Context Protocol (MCP) server. Delivers **deterministic payload reduction (37.7% across our 10-fixture local mixture, from 42,808 to 26,653 tokens; 48.2%–97.2% on repetitive log fixtures)** with sub-2ms lossless template factoring and 100% byte-exact inverse reconstruction (`decompressText`). *(Note: In paired live Codex runs, token differences stemmed from non-deterministic agent trajectory variation rather than content compression, so no universal live agent bill-savings percentage is claimed; see [LOCAL_TOKEN_SAVINGS_REPORT.md](https://github.com/ashy5454/echoregent/blob/main/docs/evidence/LOCAL_TOKEN_SAVINGS_REPORT.md) and [LIVE_CODEX_REPORT.md](https://github.com/ashy5454/echoregent/blob/main/docs/evidence/LIVE_CODEX_REPORT.md).)*
+> Local HTTP proxy, transparent coding-agent launcher, diagnostics suite, and Model Context Protocol (MCP) server. Delivers **deterministic payload reduction (37.7% across our 10-fixture local mixture, from 42,808 to 26,653 tokens; 48.2%–97.2% on repetitive log fixtures)** with sub-2ms lossless template factoring and 100% byte-exact inverse reconstruction (`decompressText`). *(Note: In paired live Codex runs, token differences stemmed from non-deterministic agent trajectory variation rather than content compression, so no universal live agent bill-savings percentage is claimed; see [LOCAL_TOKEN_SAVINGS_REPORT.md](https://github.com/Arkadhi/echoregent/blob/main/docs/evidence/LOCAL_TOKEN_SAVINGS_REPORT.md) and [LIVE_CODEX_REPORT.md](https://github.com/Arkadhi/echoregent/blob/main/docs/evidence/LIVE_CODEX_REPORT.md).)*
 
 [![npm version](https://img.shields.io/npm/v/@arkadhi/echoregent?color=cb3837)](https://www.npmjs.com/package/@arkadhi/echoregent)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/ashy5454/echoregent/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Arkadhi/echoregent/blob/main/LICENSE)
 [![Node: >=22.12](https://img.shields.io/badge/Node->=22.12-brightgreen.svg)](https://nodejs.org/)
 [![Pure ESM](https://img.shields.io/badge/Pure-ESM-yellow.svg)](https://nodejs.org/api/esm.html)
-[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Calls-success.svg)](https://github.com/ashy5454/echoregent/blob/main/SECURITY.md)
-[![Zero Model Weights](https://img.shields.io/badge/Weights-Zero%20Bundled-blueviolet.svg)](https://github.com/ashy5454/echoregent/blob/main/MODEL_LICENSES.md)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Calls-success.svg)](https://github.com/Arkadhi/echoregent/blob/main/SECURITY.md)
+[![Zero Model Weights](https://img.shields.io/badge/Weights-Zero%20Bundled-blueviolet.svg)](https://github.com/Arkadhi/echoregent/blob/main/MODEL_LICENSES.md)
 
 ---
 
@@ -635,5 +635,5 @@ EchoRegent is engineered as a private local middleware layer, not an open multi-
 
 ## License
 
-MIT License. See [LICENSE](https://github.com/ashy5454/echoregent/blob/main/LICENSE) for details.  
-Model licensing and third-party notices: [MODEL_LICENSES.md](https://github.com/ashy5454/echoregent/blob/main/MODEL_LICENSES.md).
+MIT License. See [LICENSE](https://github.com/Arkadhi/echoregent/blob/main/LICENSE) for details.  
+Model licensing and third-party notices: [MODEL_LICENSES.md](https://github.com/Arkadhi/echoregent/blob/main/MODEL_LICENSES.md).

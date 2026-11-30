@@ -1,7 +1,7 @@
 # render.yaml - EchoRegent Blueprint for Render
 #
 # Quickstart Deployment:
-#   1. Push this repository to GitHub (https://github.com/ashy5454/echoregent).
+#   1. Push this repository to GitHub (https://github.com/Arkadhi/echoregent).
 #   2. In the Render Dashboard, click "New" -> "Blueprint" and select the repository.
 #   3. Enter your OPENAI_API_KEY when prompted. Render provisions the persistent disk and generates a random ECHOREGENT_LOCAL_TOKEN.
 

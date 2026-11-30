@@ -2,7 +2,7 @@
 
 This repository releases two packages: `@arkadhi/echoregent-core` (the token management & continual memory engine SDK) and `@arkadhi/echoregent` (the local proxy, Codex launcher, diagnostics, and MCP server). The root workspace stays private. Publish core first because CLI depends on the exact core version.
 
-The current release version is `0.4.0`. The release branch is `oss-release-v0.4.0` at [https://github.com/ashy5454/echoregent](https://github.com/ashy5454/echoregent). A Git push alone does not publish packages to npm or create GitHub Releases.
+The current release version is `0.4.0`. The release branch is `oss-release-v0.4.0` at [https://github.com/Arkadhi/echoregent](https://github.com/Arkadhi/echoregent). A Git push alone does not publish packages to npm or create GitHub Releases.
 
 ---
 
@@ -12,7 +12,7 @@ EchoRegent requires **zero hosted backend servers**:
 
 1. **Package Hosting (npm Registry + GitHub Releases CDN):**
    - Publishing `@arkadhi/echoregent-core` and `@arkadhi/echoregent` to the public npm registry (`registry.npmjs.org`) places both packages onto npm's global Cloudflare CDN for free. Developers worldwide run `npm install -g @arkadhi/echoregent` or `npx @arkadhi/echoregent` without hitting any custom infrastructure.
-   - Attaching `echoregent-core-0.4.0.tgz` and `echoregent-cli-0.4.0.tgz` to a GitHub Release (`v0.4.0`) enables direct global distribution via GitHub's CDN (`npm install -g https://github.com/ashy5454/echoregent/releases/download/v0.4.0/...`). This works instantly even before npm propagation or without an npm account.
+   - Attaching `echoregent-core-0.4.0.tgz` and `echoregent-cli-0.4.0.tgz` to a GitHub Release (`v0.4.0`) enables direct global distribution via GitHub's CDN (`npm install -g https://github.com/Arkadhi/echoregent/releases/download/v0.4.0/...`). This works instantly even before npm propagation or without an npm account.
 2. **Runtime Compute (`127.0.0.1` Local Loopback):**
    - Both `@arkadhi/echoregent-core` and `@arkadhi/echoregent` run 100% in-process or locally on loopback (`127.0.0.1:8787`).
    - Zero external model weights, zero cloud database dependencies, and zero proprietary server runtimes.
@@ -44,7 +44,7 @@ If `@arkadhi` is unavailable to your account, choose a scope you control and upd
 For a fresh checkout:
 
 ```sh
-git clone --branch oss-release-v0.4.0 https://github.com/ashy5454/echoregent.git
+git clone --branch oss-release-v0.4.0 https://github.com/Arkadhi/echoregent.git
 cd echoregent
 npm ci
 npm run build:packages
@@ -143,8 +143,8 @@ Users worldwide can install the CLI globally directly from GitHub's CDN with zer
 
 ```sh
 npm install -g \
-  https://github.com/ashy5454/echoregent/releases/download/v0.4.0/echoregent-core-0.4.0.tgz \
-  https://github.com/ashy5454/echoregent/releases/download/v0.4.0/echoregent-cli-0.4.0.tgz
+  https://github.com/Arkadhi/echoregent/releases/download/v0.4.0/echoregent-core-0.4.0.tgz \
+  https://github.com/Arkadhi/echoregent/releases/download/v0.4.0/echoregent-cli-0.4.0.tgz
 ```
 
 Or install from local tarballs directly:
@@ -156,7 +156,7 @@ npm install -g ./artifacts/arkadhi-echoregent-core-0.4.0.tgz ./artifacts/arkadhi
 Or for SDK projects:
 
 ```sh
-npm install https://github.com/ashy5454/echoregent/releases/download/v0.4.0/echoregent-core-0.4.0.tgz
+npm install https://github.com/Arkadhi/echoregent/releases/download/v0.4.0/echoregent-core-0.4.0.tgz
 ```
 
 ---
@@ -177,7 +177,7 @@ Test global CLI installation:
 npm install -g @arkadhi/echoregent
 
 # Or via GitHub Release tarball
-npm install -g https://github.com/ashy5454/echoregent/releases/download/v0.4.0/echoregent-core-0.4.0.tgz https://github.com/ashy5454/echoregent/releases/download/v0.4.0/echoregent-cli-0.4.0.tgz
+npm install -g https://github.com/Arkadhi/echoregent/releases/download/v0.4.0/echoregent-core-0.4.0.tgz https://github.com/Arkadhi/echoregent/releases/download/v0.4.0/echoregent-cli-0.4.0.tgz
 
 # Verify CLI commands
 echoregent --version
