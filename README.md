@@ -240,7 +240,7 @@ All token measurements are generated locally using exact `o200k_base` BPE token 
 
 ### Net Token Economics: Analytical Architectural Model
 
-Existing memory engines (Mem0, Supermemory) suffer from an architectural economic trade-off: **to manage context, they incur substantial write and recall token overhead.** They trigger external LLM calls on every write operation, rely on external vector database infrastructure, and inject uncompressed retrieved memories into prompts.
+LLM-based memory engines such as Mem0 and Supermemory make a different trade-off: **they spend tokens on writing and recalling memory in exchange for LLM-quality extraction.** They trigger external LLM calls on every write operation, rely on external vector database infrastructure, and inject uncompressed retrieved memories into prompts.
 
 > **Methodology & Modeling Notice:**  
 > The 50-turn comparison below is an **analytical architectural model** ($T_{\text{in}} = 150,000$ raw input tokens, 20 tool runs, 15 memory writes, 10 recalls across EchoRegent, Mem0, Supermemory, and RTK+ICM) illustrating how zero-LLM-write Markdown memory compares against LLM-per-write vector memory and multi-tool MCP schemas based on documented write/tool mechanics — **not a live cross-vendor empirical benchmark**.
@@ -254,11 +254,11 @@ $$\text{Net Billed Tokens } T_{\text{net}} = T_{\text{in}} - T_{\text{comp}} + T
 | **Memory Write Overhead ($T_{\text{memw}}$)** | **0 tokens (0 LLM calls)** | **+18,000** (1.2k tokens/write) | **+25,000** (Background dreaming) | 0 (SQLite local) |
 | **Memory Injection ($T_{\text{memr}}$)** | **+1,200** (Scoped top-3 facts) | +4,000 (Uncompressed vectors) | +6,000 (Graph expansions) | **+100,000** (31 MCP tool schemas) |
 | **Net Billed Tokens ($T_{\text{net}}$)** | **125,260** | **172,000** | **181,000** | **232,000** (with tools) / 132k (no mem) |
-| **Net Balance Impact** | **-16.5% to -35% (NET-NEGATIVE)** | **+14.7% (NET-POSITIVE)** | **+20.7% (NET-POSITIVE)** | **+54.7% (Severe tool bloat)** |
+| **Net Balance Impact** | **-16.5% to -35% (NET-NEGATIVE)** | **+14.7% (NET-POSITIVE)** | **+20.7% (NET-POSITIVE)** | **+54.7% (tool schemas)** |
 | **Extra External LLM Calls on Write** | **0** | 15–30 calls | 15–45 calls | 0 |
 | **Infrastructure Required** | **Zero (Plain Markdown)** | Postgres + Qdrant (Docker) | Cloudflare / External DB | SQLite |
 
-EchoRegent's design demonstrates how local-first deterministic compaction and zero-LLM-write Markdown memory achieve a **net-negative token balance while providing persistent continual memory.**
+In this model, local-first deterministic compaction and zero-LLM-write Markdown memory achieve a **net-negative token balance while providing persistent continual memory.**
 
 ---
 
@@ -388,7 +388,9 @@ $$w_k \leftarrow w_k + \eta \cdot (	ext{target} - w_k)$$
 
 ### 2. Neural ONNX & TF-IDF Pipeline (`src/cts-core` and `pipeline/`)
 
-For enterprise proxies, gateways, and high-throughput production workloads, EchoRegent includes an automated machine-learning pipeline for intent classification and relevance scoring:
+> **Not part of the npm packages.** This research code lives in the repository only. `@arkadhi/echoregent` and `@arkadhi/echoregent-core` ship no models and never load this pipeline (see [MODEL_LICENSES.md](MODEL_LICENSES.md)).
+
+The repository also contains a machine-learning pipeline for intent classification and relevance scoring, used for research and for larger gateway deployments:
 
 - **Native TF-IDF & ONNX Runtime (`src/cts-core/`):** High-speed runtime modules (`transformers-runtime.ts`, `ml-classifier.ts`, `ml-relevance.ts`, `compact-classifier.ts`) deliver sub-millisecond intent classification, semantic deduplication, and zero-shot relevance scoring.
 - **Automated Training & Quantization (`pipeline/`):** Dedicated Python tooling (`pipeline/train/train_classifier.py`, `pipeline/train/train_relevance.py`, `pipeline/export/export_onnx.py`) exports calibrated, quantized ONNX models with strict overfit detection (`pipeline/eval/detect_overfit.py`) and zero external runtime dependencies.
@@ -628,22 +630,24 @@ EchoRegent includes built-in fail-closed policy protections (`evaluatePolicy` in
 | **1** | **Core Architecture** | Deterministic template factoring + Karpathy LLM-Wiki | Shell stdout filtering (Rust) + SQLite BM25/cosine | Rule-based tool/log stripper & proxy | LLM fact extraction into Qdrant/Postgres | Document chunking + HNSW + LLM Dreaming |
 | **2** | **Language & Stack** | TypeScript / Node 22.12+ (Pure ESM, 0 native binaries) | Rust (binary) + SQLite native libraries | Python 3.10+ (Tiktoken, C-ext) + Node proxy wrapper | Python / TypeScript + Docker Compose | TypeScript / Next.js / Cloudflare Workers |
 | **3** | **Footprint** | Dual npm packages (~300KB). Zero Docker, zero weights. | Single binary (~15MB) + SQLite daemon | PyPI (~80MB). Requires local Python proxy. | Heavy Docker Compose: Postgres + Qdrant (~1.5GB) | Monorepo + external vector DB |
-| **4** | **Token Overhead on Write** | **Zero LLM calls (0 tokens)** | Zero LLM calls on CLI | Zero LLM calls (local Python) | **Burns 500–2,000 tokens per write** | **Continuous LLM Dreaming token burn** |
-| **5** | **Memory Representation** | Scoped Markdown LLM-Wiki (`SCHEMA`, `index`, `log`, `concepts/`) | SQLite text chunks, BM25 index. 31 MCP tools. | **None**. Completely stateless. | Flat vector embeddings in Qdrant + Postgres. | Living Knowledge Graph in vector DB + JSON. |
-| **6** | **Net Token Balance** | **Net-Negative (-35% net tokens)** | Net-negative on CLI; ICM tools burn 2k tokens/turn | Net-negative on tool logs | **Severe Net-Positive (+14.7% cost increase)** | **Severe Net-Positive (+20.7% cost increase)** |
-| **7** | **Reversibility** | **100% Lossless** (`decompressText` byte match) | **Lossy & Irreversible** (Strips passing tests) | **Lossy & Irreversible** (Strips formatting) | N/A (Memory only) | N/A (Memory only) |
-| **8** | **Telemetry Default** | **100% Local-First (0% Telemetry)** | Local binary | **Telemetry ON by default** (`HEADROOM_OFFLINE=1` needed) | Cloud LLM dependency by default | Cloud/SaaS dependency by default |
+| **4** | **Token Overhead on Write** | **Zero LLM calls (0 tokens)** | Zero LLM calls on CLI | Zero LLM calls (local Python) | LLM call per write (~500–2,000 tokens) | Background LLM processing |
+| **5** | **Memory Representation** | Scoped Markdown LLM-Wiki (`SCHEMA`, `index`, `log`, `concepts/`) | SQLite text chunks, BM25 index. 31 MCP tools. | None (stateless) | Flat vector embeddings in Qdrant + Postgres. | Living Knowledge Graph in vector DB + JSON. |
+| **6** | **Net Token Balance** | **Net-negative (-35% in our model)** | Net-negative on CLI; ICM tools burn 2k tokens/turn | Net-negative on tool logs | Net-positive in our model (+14.7%) | Net-positive in our model (+20.7%) |
+| **7** | **Reversibility** | **100% Lossless** (`decompressText` byte match) | Lossy by design (drops passing-test output) | Lossy by design (drops formatting) | N/A (Memory only) | N/A (Memory only) |
+| **8** | **Telemetry Default** | **100% Local-First (0% Telemetry)** | Local binary | Telemetry on by default (`HEADROOM_OFFLINE=1` to disable) | Cloud LLM dependency by default | Cloud/SaaS dependency by default |
 | **9** | **Safety Guardrails** | **Built-in fail-closed classifier** (Medical/Legal/Crisis) | None | None | None | None |
-| **10** | **License** | **100% Permissive MIT** | **BUSL-1.1 Contamination** (Commercial non-compete) | Apache-2.0 | Apache-2.0 | Permissive MIT |
+| **10** | **License** | **MIT** | BUSL-1.1 for `rtk-engine` / `rtk-proxy` | Apache-2.0 | Apache-2.0 | Permissive MIT |
 
 ---
 
-### Competitor Architectural Teardown
+### Notes on the comparison
 
-- **`rtk-ai/rtk` (87.2k stars):** High-performance Rust CLI filter, but burdened by a **BUSL-1.1 commercial license trap** in `rtk-engine` and `rtk-proxy` (non-compete until 2030). Furthermore, its companion memory daemon (`icm`) exposes **31 overlapping MCP tools**, burning 2,000+ system prompt tokens on *every single turn* and inducing agent tool confusion.
-- **`headroomlabs-ai/headroom` (80.1k stars):** Ephemeral compressor with an **active telemetry beacon enabled by default** that phones home unless `HEADROOM_OFFLINE=1` is set. Its TypeScript SDK is merely a thin stub requiring a local Python proxy running concurrently. Zero continual memory.
-- **`mem0ai/mem0` (69.2k stars):** Forces users into a severe **net-positive token penalty**: every memory write calls an external LLM (`gpt-4o`) consuming 500–2,000 tokens. Requires heavy Docker Compose containers (PostgreSQL + Qdrant, 1.5GB RAM) and offers zero tool/log compaction.
-- **`supermemoryai/supermemory` (31.7k stars):** Relies on continuous background LLM "Dreaming" processes that burn millions of tokens deriving graph edges. Coupled to Cloudflare Workers and offers no context compression for tool outputs or logs.
+Each of these projects makes different trade-offs, and several are excellent at what they target. The table reflects our reading of each project's public documentation as of November 2026 and the analytical 50-turn model described above; it is not an independent benchmark. If anything here is wrong or out of date, please [open an issue](https://github.com/ashy5454/echoregent/issues) and we will correct it.
+
+- **RTK + ICM (`rtk-ai/rtk`):** fast Rust CLI output filtering. `rtk-engine` and `rtk-proxy` are licensed BUSL-1.1, which restricts some commercial uses; check its licence before embedding it. The companion `icm` memory daemon exposes a large MCP tool set, which adds tool-definition tokens to each turn.
+- **Headroom (`headroomlabs-ai/headroom`):** a rule-based compressor and proxy for tool and log output. Telemetry is on by default (set `HEADROOM_OFFLINE=1` to disable), and its TypeScript SDK talks to a local Python proxy. It does not keep memory between sessions.
+- **Mem0 + OpenMemory (`mem0ai/mem0`):** LLM-based fact extraction into vector and relational stores. Each memory write makes an LLM call, and the self-hosted setup uses Docker Compose (Postgres + Qdrant). It does not compact tool or log output.
+- **Supermemory (`supermemoryai/supermemory`):** document chunking with a vector index and background LLM processing to build a knowledge graph, deployed on Cloudflare Workers. It does not compress tool or log output.
 
 ---
 
