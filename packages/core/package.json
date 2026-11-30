@@ -1,6 +1,8 @@
 {
   "name": "@arkadhi/echoregent-core",
   "version": "0.4.0",
+  "author": "Arkadhi <team@arkadhi.com>",
+  "bugs": { "url": "https://github.com/ashy5454/echoregent/issues", "email": "team@arkadhi.com" },
   "description": "Local context middleware: deterministic compression, policy controls and scoped, source-cited memory",
   "type": "module",
   "main": "./dist/index.js",

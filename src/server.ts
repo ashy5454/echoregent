@@ -104,7 +104,7 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 
 async function sendApiKeyEmail(email: string, key: string, name: string): Promise<boolean> {
   if (!resend) return false
-  const fromEmail = process.env.CTS_FROM_EMAIL || 'EchoRegent <notifications@echoregent.ai>'
+  const fromEmail = process.env.CTS_FROM_EMAIL || 'EchoRegent <team@arkadhi.com>'
   const publicUrl = process.env.CTS_PUBLIC_URL || 'https://echoregent.ai'
   try {
     const { error } = await resend.emails.send({
