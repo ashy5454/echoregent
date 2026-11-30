@@ -1,0 +1,23 @@
+{
+  "name": "echoregent",
+  "version": "0.4.0",
+  "description": "EchoRegent, the token management layer and continual memory engine for AI coding agents: local, cited project memory and lossless compression as MCP tools.",
+  "author": { "name": "Arkadhi", "email": "team@arkadhi.com" },
+  "homepage": "https://github.com/Arkadhi/echoregent",
+  "repository": "https://github.com/Arkadhi/echoregent",
+  "license": "MIT",
+  "keywords": ["mcp", "memory", "context", "tokens", "compression"],
+  "mcpServers": {
+    "echoregent": {
+      "command": "npx",
+      "args": [
+        "-y", "@arkadhi/echoregent@0.4.0", "mcp",
+        "--memory", "file",
+        "--memory-dir", "${CLAUDE_PLUGIN_DATA}/memory",
+        "--retention-days", "30",
+        "--project", "${CLAUDE_PROJECT_DIR}",
+        "--session", "claude-code"
+      ]
+    }
+  }
+}

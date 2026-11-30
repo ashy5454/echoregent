@@ -420,7 +420,16 @@ When you exit Codex, your original environment is completely untouched (`echoreg
 
 EchoRegent provides native proxy support for Anthropic's `POST /v1/messages` endpoint, compacting verbose `tool_result` blocks and injecting scoped LLM-Wiki context directly into top-level `system` prompts in `<2ms`.
 
-#### Option A: Native `POST /v1/messages` Proxy Mode (Recommended)
+#### Easiest: install the Claude Code plugin
+
+Two commands inside Claude Code, then restart it. This adds the EchoRegent MCP server with per-project memory:
+
+```
+/plugin marketplace add Arkadhi/echoregent
+/plugin install echoregent@arkadhi
+```
+
+#### Option A: Native `POST /v1/messages` Proxy Mode
 Route Claude Code directly through EchoRegent's local proxy:
 
 ```bash

@@ -1,0 +1,12 @@
+{
+  "name": "arkadhi",
+  "owner": { "name": "Arkadhi", "email": "team@arkadhi.com" },
+  "metadata": { "description": "Developer tools from Arkadhi." },
+  "plugins": [
+    {
+      "name": "echoregent",
+      "source": "./plugins/echoregent",
+      "description": "Local, cited project memory and lossless compression for Claude Code, as MCP tools."
+    }
+  ]
+}
