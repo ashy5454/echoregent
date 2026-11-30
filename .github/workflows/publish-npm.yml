@@ -1,9 +1,28 @@
+# Publishes @arkadhi/echoregent-core and @arkadhi/echoregent to npm.
+#
+# Uses npm Trusted Publishing (OIDC): no npm token is stored in GitHub.
+# One-time setup on npmjs.com, for EACH package:
+#   Package -> Settings -> Trusted Publisher -> GitHub Actions
+#   Organization: Arkadhi   Repository: echoregent   Workflow: publish-npm.yml
+#
+# To release: bump "version" in both packages/*/package.json (and the CLI's
+# dependency on core), merge to master, then publish a GitHub Release.
+# Versions already on npm are skipped, so re-running this workflow is safe.
+
 name: Publish to npm
 
 on:
   release:
     types: [published]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets npm verify this workflow (trusted publishing + provenance)
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -20,6 +39,10 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
 
+      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
+      - name: Update npm
+        run: npm install -g npm@latest
+
       - name: Install dependencies
         run: npm ci
 
@@ -29,12 +52,16 @@ jobs:
       - name: Run test suite
         run: npm test
 
-      - name: Publish @echoregent/core to npm
-        run: npm publish --workspace @echoregent/core --access public --registry https://registry.npmjs.org/
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Publish @echoregent/cli to npm
-        run: npm publish --workspace @echoregent/cli --access public --registry https://registry.npmjs.org/
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish packages (core first, then CLI)
+        run: |
+          set -euo pipefail
+          for pkg in @arkadhi/echoregent-core @arkadhi/echoregent; do
+            dir=$([ "$pkg" = "@arkadhi/echoregent-core" ] && echo packages/core || echo packages/cli)
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$pkg@$version" version >/dev/null 2>&1; then
+              echo "::notice::$pkg@$version is already on npm, skipping."
+              continue
+            fi
+            echo "Publishing $pkg@$version"
+            npm publish --workspace "$pkg" --access public
+          done

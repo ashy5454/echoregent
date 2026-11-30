@@ -26,4 +26,4 @@ Note on model weights:
 The fine-tuned model weights (cts_classifier, cts_t5) are NOT included in this
 repository and are NOT covered by this license. They are proprietary to Yudi Labs.
 Self-hosted deployments use base HuggingFace models. Access to Yudi-trained weights
-is available via the managed API at yudi.co.in.
+is available on request: team@arkadhi.com.
