@@ -2,7 +2,23 @@
 
 This repository releases two packages: `@arkadhi/echoregent-core` (the token management & continual memory engine SDK) and `@arkadhi/echoregent` (the local proxy, Codex launcher, diagnostics, and MCP server). The root workspace stays private. Publish core first because CLI depends on the exact core version.
 
-The current release version is `0.4.0`. The release branch is `oss-release-v0.4.0` at [https://github.com/ashy5454/echoregent](https://github.com/ashy5454/echoregent). A Git push alone does not publish packages to npm or create GitHub Releases.
+The current release version is `0.4.0`. Releases are cut from `master` at [https://github.com/ashy5454/echoregent](https://github.com/ashy5454/echoregent). A Git push alone does not publish packages to npm or create GitHub Releases.
+
+---
+
+## Quick release (recommended: automated)
+
+Publishing is automated by `.github/workflows/publish-npm.yml` using **npm Trusted Publishing**. No npm token is stored anywhere.
+
+**One-time setup** on npmjs.com, for each of `@arkadhi/echoregent-core` and `@arkadhi/echoregent`:
+Package → Settings → Trusted Publisher → GitHub Actions → Organization `Arkadhi`, Repository `echoregent`, Workflow `publish-npm.yml`.
+
+**Every release:**
+1. Bump `version` in `packages/core/package.json` and `packages/cli/package.json`, plus the CLI's `@arkadhi/echoregent-core` dependency, to the same new version.
+2. Merge to `master`.
+3. Publish a GitHub Release tagged `v<version>`. The workflow builds, tests and publishes core, then the CLI, with provenance.
+
+Versions already on npm are skipped, so re-running the workflow is safe. The manual steps below remain as a fallback.
 
 ---
 
