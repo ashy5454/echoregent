@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { EchoRegent, extractSignature, type MemoryScope } from '../../packages/core/src/index.js'
+import { EchoRegent, decompressText, extractSignature, type MemoryScope } from '../../packages/core/src/index.js'
 import { startProxy } from '../../packages/cli/src/proxy.js'
 
 async function fixture(handler: (req: any, res: any) => void) {
@@ -337,7 +337,10 @@ describe('End-to-End Multi-Turn Adaptive Compression Learning Loop Suite', () =>
       }
     })
 
-    it('compacts timestamped/numeric unprotected log blocks via template factoring alongside verbatim protected error lines', () => {
+    // Dec 2026 audit: the adaptive encoder used to embed a template block between verbatim
+    // protected lines; decompressText cannot parse that (3,829 -> 2,003 chars, restore failed).
+    // Until a segment-aware format exists, such output is sent unshrunk: lossless first.
+    it('keeps protected error lines verbatim and never sends an unrestorable mixed encoding', () => {
       const engine = new EchoRegent({ adaptiveCompression: true })
       const scope: MemoryScope = { project: '/sys/template-mix', session: 's1' }
       const learner = engine.getAdaptiveLearner(scope)
@@ -370,10 +373,9 @@ describe('End-to-End Multi-Turn Adaptive Compression Learning Loop Suite', () =>
         scope,
       )
 
-      expect(res.changed).toBe(true)
       const out = res.request.input[1].output
-      // Unprotected varying timestamped lines are template-factored:
-      expect(out).toContain('[EchoRegent lossless logs v1')
+      // Whatever is sent must restore byte-for-byte:
+      expect(decompressText(out)).toBe(mixedOutput)
       // Protected fatal lines survive 100% verbatim (all 5 occurrences):
       const fatalMatches = out.split('\n').filter((l: string) => l === fatalLine)
       expect(fatalMatches).toHaveLength(5)

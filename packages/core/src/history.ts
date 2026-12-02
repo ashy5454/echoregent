@@ -126,9 +126,35 @@ export function restoreCompressedRequest<T extends Record<string, any>>(request:
   const field = protocol === 'responses' ? 'input' : 'messages'
   const items = request[field]
   if (!Array.isArray(items)) return request
-  const next = restoreConversationTurns(expandHistory(items)).map(item => {
+  const chatLike = protocol !== 'responses'
+  const decodeParts = (content: unknown[], partTypes: string[]) => {
+    const parts = content.map((part: any) => {
+      if (!part || !partTypes.includes(part.type) || typeof part.text !== 'string') return part
+      const text = decompressText(part.text)
+      return text === part.text ? part : { ...part, text }
+    })
+    return parts.every((part, index) => part === content[index]) ? content : parts
+  }
+  // Inverse of compaction order: process() runs compactOlderHistory, then compactConversationTurns.
+  const next = expandHistory(restoreConversationTurns(items)).map(item => {
+    const isAnthropicToolResult = chatLike && item?.role === 'user' && Array.isArray(item?.content)
+      && item.content.some((part: any) => part?.type === 'tool_result')
+    if (isAnthropicToolResult) {
+      // Only tool_result blocks are ever compressed; sibling text blocks are the user's own words.
+      const parts = item.content.map((part: any) => {
+        if (part?.type !== 'tool_result') return part
+        if (typeof part.content === 'string') {
+          const text = decompressText(part.content)
+          return text === part.content ? part : { ...part, content: text }
+        }
+        if (!Array.isArray(part.content)) return part
+        const sub = decodeParts(part.content, ['text'])
+        return sub === part.content ? part : { ...part, content: sub }
+      })
+      return parts.every((part: unknown, index: number) => part === item.content[index]) ? item : { ...item, content: parts }
+    }
     const contentField = protocol === 'responses' && ['function_call_output', 'custom_tool_call_output'].includes(item?.type)
-      ? 'output' : protocol === 'chat-completions' && item?.role === 'tool' ? 'content' : null
+      ? 'output' : chatLike && item?.role === 'tool' ? 'content' : null
     if (!contentField) return item
     const content = item[contentField]
     if (typeof content === 'string') {
@@ -136,12 +162,8 @@ export function restoreCompressedRequest<T extends Record<string, any>>(request:
       return text === content ? item : { ...item, [contentField]: text }
     }
     if (!Array.isArray(content)) return item
-    const parts = content.map(part => {
-      if (!part || !['input_text', 'text'].includes(part.type) || typeof part.text !== 'string') return part
-      const text = decompressText(part.text)
-      return text === part.text ? part : { ...part, text }
-    })
-    return parts.every((part, index) => part === content[index]) ? item : { ...item, [contentField]: parts }
+    const parts = decodeParts(content, ['input_text', 'text'])
+    return parts === content ? item : { ...item, [contentField]: parts }
   })
   return next.every((item, index) => item === items[index]) ? request : { ...request, [field]: next }
 }
