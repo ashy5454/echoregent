@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     // Source tests must also work before the workspace packages are built.
     alias: [{
-      find: /^@echoregent\/core$/,
+      find: /^@arkadhi\/echoregent-core$/,
       replacement: fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
     }],
   },

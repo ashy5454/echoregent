@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, writeFileSync, appendFileSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { evaluatePolicy } from './policy.js'
@@ -26,7 +27,9 @@ export interface ExtractedConcept {
 }
 
 export function slugify(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'concept'
+  const slug = text.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'concept'
+  // File names are capped near 255 bytes; keep long slugs unique with a short hash suffix.
+  return slug.length <= 80 ? slug : `${slug.slice(0, 80).replace(/-+$/, '')}-${createHash('sha256').update(slug).digest('hex').slice(0, 10)}`
 }
 
 export function extractConcepts(facts: MemoryFact[]): ExtractedConcept[] {
@@ -225,6 +228,8 @@ export class WikiMemory {
     facts: MemoryFact[],
     event: WikiSyncEvent,
   ): void {
+    // scopeKey is a SHA-256 hex digest; anything else could walk out of the memory directory.
+    if (!/^[a-f0-9]{64}$/.test(scopeKey)) throw new Error('Invalid memory scope key')
     const wikiDir = join(directory, scopeKey, 'wiki')
     mkdirSync(wikiDir, { recursive: true, mode: 0o700 })
     const conceptsDir = join(wikiDir, 'concepts')
