@@ -130,18 +130,25 @@ export class ScopedMemory {
     }
   }
 
-  getAllFactsSync(scope: MemoryScope): MemoryFact[] {
+  getAllFactsSync(scope: MemoryScope, strict = false): MemoryFact[] {
     const key = scopeKey(scope)
     if (this.settings.mode === 'ephemeral') {
       return (this.volatile.get(key) ?? []).filter((fact) => fact.expiresAt > this.now())
     }
     if (this.settings.mode === 'file') {
       const path = join(this.settings.directory, `${key}.json`)
+      let raw: string
+      try { raw = readFileSync(path, 'utf8') } catch (error) {
+        if (!strict || (error as NodeJS.ErrnoException).code === 'ENOENT') return []
+        throw error
+      }
       try {
-        const stored = JSON.parse(readFileSync(path, 'utf8'))
-        if (!Array.isArray(stored)) return []
+        const stored = JSON.parse(raw)
+        if (!Array.isArray(stored)) { if (strict) throw new Error('Memory store is not an array'); return [] }
         return stored.filter((fact: MemoryFact) => fact.expiresAt > this.now())
-      } catch {
+      } catch (error) {
+        // Reads degrade to "no memory"; a write must never replace a store it could not parse.
+        if (strict) throw new Error(`Refusing to overwrite unreadable memory store ${path}: ${(error as Error).message}`)
         return []
       }
     }
@@ -166,7 +173,7 @@ export class ScopedMemory {
     const key = scopeKey(scope)
     const now = this.now()
     const retentionMs = this.settings.retentionMs
-    const facts = this.getAllFactsSync(scope)
+    const facts = this.getAllFactsSync(scope, true)
 
     // Deduplicate if identical active fact already exists
     const existingIdentical = facts.find(

@@ -1,8 +1,9 @@
+import { existsSync, realpathSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { delimiter, join, resolve } from 'node:path'
 
 const root = resolve('.')
 const directory = await mkdtemp(join(tmpdir(), 'echoregent-install-'))
@@ -21,7 +22,16 @@ function run(command, args, options = {}) {
 }
 
 try {
-  const npmCli = process.env.npm_execpath ?? (process.platform === 'win32' ? join(process.execPath, '..', 'node_modules/npm/bin/npm-cli.js') : '/usr/share/nodejs/npm/bin/npm-cli.js')
+  // npm_execpath is set under `npm run`; run directly, find npm next to this Node binary
+  // (Homebrew, nvm, official installers) before the Debian system path.
+  const npmCli = process.env.npm_execpath ?? [
+    join(process.execPath, '..', 'node_modules/npm/bin/npm-cli.js'),
+    join(process.execPath, '..', '..', 'lib/node_modules/npm/bin/npm-cli.js'),
+    '/usr/share/nodejs/npm/bin/npm-cli.js',
+    // Homebrew and others: the `npm` on PATH is a symlink to npm-cli.js.
+    ...(process.env.PATH ?? '').split(delimiter).map((dir) => join(dir, 'npm')).filter((bin) => existsSync(bin)).map((bin) => realpathSync(bin)),
+  ].find((candidate) => candidate.endsWith('npm-cli.js') && existsSync(candidate))
+  if (!npmCli) throw new Error('Cannot find npm-cli.js; run this script with `npm run test:packages`')
   await mkdir(artifacts, { recursive: true })
   await run(process.execPath, [npmCli, 'pack', '--workspace', '@arkadhi/echoregent-core', '--pack-destination', artifacts], { cwd: root })
   await run(process.execPath, [npmCli, 'pack', '--workspace', '@arkadhi/echoregent', '--pack-destination', artifacts], { cwd: root })
@@ -44,7 +54,7 @@ try {
     const shimOutput = await run(process.env.ComSpec ?? 'cmd.exe', ['/d', '/c', 'echoregent.cmd', '--version'], { env: { ...process.env, PATH: `${join(directory, 'node_modules/.bin')};${process.env.PATH}` } })
     assert.equal(shimOutput.trim(), '0.4.0')
   }
-  await writeFile(join(directory, 'usage.ts'), `import { EchoRegent, type MemoryScope } from '@arkadhi/echoregent-core';\nconst scope: MemoryScope = { project: 'p', session: 's' };\nnew EchoRegent().process({ input: [] }, 'responses', scope);\n// @ts-expect-error scope requires a session\nconst invalidScope: MemoryScope = { project: 'p' };\n// @ts-expect-error unsupported provider protocol\nnew EchoRegent().process({}, 'anthropic');\n`)
+  await writeFile(join(directory, 'usage.ts'), `import { EchoRegent, type MemoryScope } from '@arkadhi/echoregent-core';\nconst scope: MemoryScope = { project: 'p', session: 's' };\nnew EchoRegent().process({ input: [] }, 'responses', scope);\n// @ts-expect-error scope requires a session\nconst invalidScope: MemoryScope = { project: 'p' };\nnew EchoRegent().process({ messages: [] }, 'anthropic', scope);\n// @ts-expect-error unsupported provider protocol\nnew EchoRegent().process({}, 'gemini');\n`)
   await writeFile(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true, skipLibCheck: true }, include: ['usage.ts'] }))
   await run(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(directory, 'tsconfig.json')])
   const { Client } = await import('@modelcontextprotocol/sdk/client/index.js')
